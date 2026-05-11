@@ -1,59 +1,171 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Startup India Progress Dashboard 🚀
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+![Startup India Dashboard Banner](public/assets/img/readme-banner.png)
 
-## About Laravel
+[![Laravel 12](https://img.shields.io/badge/Laravel-12.x-FF2D20?style=for-the-badge&logo=laravel)](https://laravel.com)
+[![PHP 8.2+](https://img.shields.io/badge/PHP-8.2+-777BB4?style=for-the-badge&logo=php)](https://php.net)
+[![Tailwind CSS 4](https://img.shields.io/badge/Tailwind_CSS-4.0-38B2AC?style=for-the-badge&logo=tailwind-css)](https://tailwindcss.com)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge)](LICENSE)
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+A production-grade, data-driven analytics platform designed to monitor and visualize Startup India's regional and sectoral growth. Built with a focus on high performance, premium aesthetics, and actionable insights.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+---
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## 🌟 Key Features
 
-## Learning Laravel
+### 📊 Comprehensive Analytics
+- **State-wise Distribution**: Heatmaps and bar charts showing startup density across 36 Indian states and UTs.
+- **Sector Analytics**: Breakdown of startups by industry (FinTech, EdTech, AgriTech, etc.).
+- **Funding Timeline**: Multi-year trend analysis of investment patterns.
+- **Comparison Engine**: Side-by-side performance metrics for different regions or sectors.
+- **AI Insights**: Automated highlights on growth drivers and emerging trends.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+### 🔐 Robust Administration
+- **Full CRUD Management**: Secure panel to manage startups, sectors, and regional data.
+- **Bulk Data Operations**: CSV/Excel upload system for rapid data population.
+- **Role-Based Access**: Strict separation between Admin and User capabilities.
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+### 💎 Premium UI/UX
+- **Dual Mode Support**: Native Dark/Light mode with seamless transitions.
+- **Glassmorphism Design**: Modern, semi-transparent interface elements.
+- **Responsive Layout**: Optimized for Desktop, Tablet, and Mobile devices.
+- **Real-time Search**: Global search functionality for instant startup lookups.
 
-## Laravel Sponsors
+### 📄 Export & Reporting
+- **PDF Reports**: Professional analytics summaries generated via `dompdf`.
+- **Data Export**: Clean CSV exports for external analysis.
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+---
 
-### Premium Partners
+## 🛠️ Technology Stack
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+| Layer | Technology |
+| :--- | :--- |
+| **Backend** | Laravel 12.x (PHP 8.2+) |
+| **Frontend** | Blade Templates, Tailwind CSS 4.0, Alpine.js |
+| **Database** | MySQL 8.0+ |
+| **Charts** | Chart.js 4.4 |
+| **Authentication** | Laravel Breeze |
+| **Exporting** | Barryvdh Laravel DomPDF |
+| **Build Tool** | Vite |
 
-## Contributing
+---
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+## 🏗️ Architecture & Working
 
-## Code of Conduct
+### System Architecture
+The project follows the Model-View-Controller (MVC) pattern provided by Laravel, leveraging Eloquent ORM for database interactions and Vite for optimized asset delivery.
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+```mermaid
+graph TD
+    User((User/Admin)) -->|Requests| WebServer[Nginx/Apache]
+    WebServer -->|Routes| LaravelApp[Laravel 12 Engine]
+    LaravelApp -->|Auth| Middleware[Auth/Admin Middleware]
+    Middleware -->|Logic| Controllers[Controllers]
+    Controllers -->|Queries| Models[Eloquent Models]
+    Models -->|Data| MySQL[(MySQL Database)]
+    Controllers -->|Renders| Views[Blade + Tailwind Views]
+    Views -->|Interacts| JS[Alpine.js + Chart.js]
+    Views -->|Output| User
+```
 
-## Security Vulnerabilities
+### Database Schema
+The core data structure is designed for high relational integrity and fast aggregation:
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+```mermaid
+erDiagram
+    STATE ||--o{ STARTUP : "hosts"
+    SECTOR ||--o{ STARTUP : "categorizes"
+    STARTUP ||--o{ FUNDING : "receives"
+    USER ||--o{ LOGS : "generates"
+    
+    STARTUP {
+        string name
+        decimal funding_amount
+        int founded_year
+        string status
+    }
+    
+    FUNDING {
+        decimal amount
+        date date
+    }
+```
 
-## License
+---
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## 🚀 Getting Started
+
+### Prerequisites
+- PHP 8.2 or higher
+- Composer
+- Node.js & NPM
+- MySQL 8.0
+
+### Installation Steps
+
+1. **Clone the Repository**
+   ```bash
+   git clone https://github.com/ashmitrana24/Startup-India-Dashboard.git
+   cd Startup-India-Dashboard
+   ```
+
+2. **Install Dependencies**
+   ```bash
+   composer install
+   npm install
+   ```
+
+3. **Environment Setup**
+   ```bash
+   cp .env.example .env
+   php artisan key:generate
+   ```
+   *Update `.env` with your database credentials.*
+
+4. **Database Migration & Seeding**
+   ```bash
+   php artisan migrate --seed
+   ```
+   *The seeder populates the dashboard with real startup data for all 36 Indian states.*
+
+5. **Build Assets**
+   ```bash
+   npm run build
+   ```
+
+6. **Start the Server**
+   ```bash
+   php artisan serve
+   ```
+
+---
+
+## 📖 Usage Guide
+
+### Admin Access
+- **Default Login**: Access the `/login` route.
+- **Admin Panel**: Navigate to `/admin` to manage data and process CSV uploads.
+
+### Generating Reports
+- Click the **PDF** icon in the header to download the current view as a professional report.
+- Click **CSV** to download raw data for the selected analytics segment.
+
+---
+
+## 🤝 Contributing
+
+1. Fork the Project.
+2. Create your Feature Branch (`git checkout -b feature/AmazingFeature`).
+3. Commit your Changes (`git commit -m 'Add some AmazingFeature'`).
+4. Push to the Branch (`git push origin feature/AmazingFeature`).
+5. Open a Pull Request.
+
+---
+
+## 📜 License
+
+Distributed under the MIT License. See `LICENSE` for more information.
+
+---
+Built with ❤️ for the Indian Startup Ecosystem.
