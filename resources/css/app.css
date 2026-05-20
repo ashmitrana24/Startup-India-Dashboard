@@ -1,3 +1,327 @@
+/* ─── Google Fonts (must be first) ─────────────────────── */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* ─── Smooth scroll ──────────────────────────────────────── */
+html {
+  scroll-behavior: smooth;
+}
+
+/* ─── Root design tokens ─────────────────────────────────── */
+:root {
+  --bg-base:       #F7F6F0;
+  --bg-card:       #FFFFFF;
+  --bg-sidebar:    #FFFFFF;
+  --accent:        #E8C547;
+  --accent-dark:   #C9A800;
+  --accent-hover:  #F0D060;
+  --text-primary:  #1A1A1A;
+  --text-muted:    #7A7A72;
+  --border:        #E8E8E0;
+  --radius-card:   20px;
+  --shadow-card:   0 2px 16px rgba(0,0,0,0.06);
+  --shadow-hover:  0 8px 32px rgba(0,0,0,0.12);
+  --transition:    all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ─── Base body ────────────────────────────────────────── */
+body {
+  font-family: 'Inter', sans-serif !important;
+  background-color: var(--bg-base) !important;
+  color: var(--text-primary) !important;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ─── Custom Scrollbar ─────────────────────────────────── */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: #D4D0C4;
+  border-radius: 99px;
+}
+::-webkit-scrollbar-thumb:hover { background: #B8B4A8; }
+
+/* ─── Keyframe Animations ───────────────────────────────── */
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes slideInLeft {
+  from { opacity: 0; transform: translateX(-16px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes countUp {
+  from { opacity: 0; transform: scale(0.85); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+@keyframes pulse-ring {
+  0%   { box-shadow: 0 0 0 0 rgba(232, 197, 71, 0.4); }
+  70%  { box-shadow: 0 0 0 10px rgba(232, 197, 71, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(232, 197, 71, 0); }
+}
+
+/* ─── Animation Utilities ────────────────────────────────── */
+.animate-fade-in-up    { animation: fadeInUp 0.5s ease both; }
+.animate-fade-in       { animation: fadeIn 0.4s ease both; }
+.animate-slide-in-left { animation: slideInLeft 0.4s ease both; }
+.animate-count-up      { animation: countUp 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+
+.delay-75  { animation-delay: 75ms; }
+.delay-100 { animation-delay: 100ms; }
+.delay-150 { animation-delay: 150ms; }
+.delay-200 { animation-delay: 200ms; }
+.delay-250 { animation-delay: 250ms; }
+.delay-300 { animation-delay: 300ms; }
+.delay-400 { animation-delay: 400ms; }
+.delay-500 { animation-delay: 500ms; }
+
+/* ─── Sidebar ───────────────────────────────────────────── */
+.sid-wrap {
+  background: var(--bg-sidebar);
+  border-right: 1px solid var(--border);
+  transition: width 0.3s cubic-bezier(0.4,0,0.2,1);
+}
+
+.sid-logo-mark {
+  width: 38px; height: 38px;
+  background: #1A1A1A;
+  border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+
+.sid-nav-label {
+  font-size: 10px; font-weight: 700;
+  letter-spacing: 0.1em; text-transform: uppercase;
+  color: #B0AEA6; padding: 0 12px; margin-bottom: 4px;
+}
+
+.sid-link {
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 12px; border-radius: 14px;
+  font-size: 14px; font-weight: 500; color: #6B6B63;
+  transition: var(--transition); cursor: pointer;
+  text-decoration: none; position: relative;
+}
+
+.sid-link:hover {
+  background: #F3F2EC;
+  color: var(--text-primary);
+}
+
+.sid-link.active {
+  background: #1A1A1A;
+  color: #FFFFFF;
+}
+
+.sid-link.active svg { color: var(--accent); }
+
+/* ─── Top Header ────────────────────────────────────────── */
+.topbar {
+  background: rgba(247, 246, 240, 0.85);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+  height: 64px;
+}
+
+.topbar-search {
+  background: #EEEDE7;
+  border: none; border-radius: 12px;
+  padding: 8px 12px 8px 38px;
+  font-size: 13px; color: var(--text-primary);
+  transition: var(--transition); outline: none;
+}
+.topbar-search:focus {
+  background: #fff;
+  box-shadow: 0 0 0 2px var(--accent);
+}
+
+.topbar-btn {
+  display: flex; align-items: center; justify-content: center;
+  width: 36px; height: 36px; border-radius: 10px;
+  background: transparent; border: none; cursor: pointer;
+  color: #6B6B63; transition: var(--transition);
+}
+.topbar-btn:hover { background: #EEEDE7; color: var(--text-primary); }
+
+.topbar-export-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 7px 14px; border-radius: 10px;
+  font-size: 12px; font-weight: 600;
+  transition: var(--transition); text-decoration: none;
+}
+
+.topbar-avatar {
+  width: 36px; height: 36px; border-radius: 10px;
+  background: #1A1A1A;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--accent); font-weight: 700; font-size: 14px;
+  cursor: pointer; transition: var(--transition);
+  flex-shrink: 0;
+}
+.topbar-avatar:hover { box-shadow: 0 0 0 3px var(--accent); }
+
+/* ─── Dashboard Cards ────────────────────────────────────── */
+.card {
+  background: var(--bg-card);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  border: 1px solid var(--border);
+  transition: var(--transition);
+  overflow: hidden;
+}
+
+.card:hover {
+  box-shadow: var(--shadow-hover);
+  transform: translateY(-2px);
+}
+
+.stat-hero-num {
+  font-size: 32px; font-weight: 800; line-height: 1;
+  letter-spacing: -1.5px; color: var(--text-primary);
+}
+
+@media (min-width: 640px) {
+  .stat-hero-num {
+    font-size: 40px;
+    letter-spacing: -1.5px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .stat-hero-num {
+    font-size: 52px;
+    letter-spacing: -2px;
+  }
+}
+
+.stat-hero-label {
+  font-size: 12px; font-weight: 600; color: var(--text-muted);
+  text-transform: uppercase; letter-spacing: 0.06em;
+  margin-top: 4px;
+}
+
+.stat-icon-wrap {
+  width: 44px; height: 44px; border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+
+/* ─── Welcome banner ─────────────────────────────────────── */
+.welcome-greeting {
+  font-size: 32px; font-weight: 800;
+  letter-spacing: -1px; color: var(--text-primary);
+}
+
+/* ─── Progress bars ──────────────────────────────────────── */
+.progress-bar-track {
+  background: #EEEDE7; border-radius: 99px;
+  height: 8px; overflow: hidden;
+}
+
+.progress-bar-fill {
+  height: 100%; border-radius: 99px;
+  transition: width 1.2s cubic-bezier(0.4,0,0.2,1);
+  background: #1A1A1A;
+}
+
+.progress-bar-fill.accent { background: var(--accent); }
+
+/* ─── Badge chips ────────────────────────────────────────── */
+.chip {
+  display: inline-flex; align-items: center;
+  padding: 3px 10px; border-radius: 99px;
+  font-size: 11px; font-weight: 600;
+}
+
+.chip-amber  { background: #FEF3C7; color: #92400E; }
+.chip-green  { background: #D1FAE5; color: #065F46; }
+.chip-slate  { background: #F1F0EB; color: #4B5563; }
+.chip-dark   { background: #1A1A1A; color: var(--accent); }
+.chip-rose   { background: #FEE2E2; color: #991B1B; }
+
+/* ─── Table ──────────────────────────────────────────────── */
+.data-table thead th {
+  font-size: 11px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.08em;
+  color: var(--text-muted); padding: 12px 20px;
+  background: #F5F4EE; border-bottom: 1px solid var(--border);
+}
+
+.data-table tbody td {
+  padding: 14px 20px; font-size: 13px;
+  color: var(--text-primary);
+  border-bottom: 1px solid #F0EFE9;
+  transition: background 0.15s;
+}
+
+.data-table tbody tr:hover td { background: #FAFAF4; }
+.data-table tbody tr:last-child td { border-bottom: none; }
+
+/* ─── Mini bar chart bars ────────────────────────────────── */
+.mini-bar {
+  background: #E8E7E0; border-radius: 4px 4px 0 0;
+  flex: 1; min-width: 0; transition: background 0.2s;
+  display: flex; align-items: flex-end;
+}
+.mini-bar.active { background: #1A1A1A; }
+.mini-bar.accent { background: var(--accent); }
+.mini-bar:hover  { background: var(--accent); cursor: pointer; }
+
+/* ─── Doughnut center label ─────────────────────────────── */
+.donut-center-wrap {
+  position: relative;
+  display: flex; align-items: center; justify-content: center;
+}
+
+/* ─── Notification dot ───────────────────────────────────── */
+.notif-dot {
+  width: 8px; height: 8px; background: var(--accent);
+  border-radius: 50%; border: 2px solid var(--bg-base);
+  position: absolute; top: 4px; right: 4px;
+  animation: pulse-ring 2s infinite;
+}
+
+/* ─── Dark mode overrides ────────────────────────────────── */
+.dark body {
+  --bg-base:    #111110;
+  --bg-card:    #1C1C1A;
+  --bg-sidebar: #161614;
+  --text-primary: #F0EFE9;
+  --text-muted:   #7A7A72;
+  --border:       #2C2C28;
+}
+
+.dark .topbar       { background: rgba(17,17,16,0.85); border-color: #2C2C28; }
+.dark .sid-wrap     { border-color: #2C2C28; }
+.dark .card         { border-color: #2C2C28; }
+.dark .sid-link:hover { background: #252520; }
+.dark .sid-link.active { background: var(--accent); color: #1A1A1A; }
+.dark .sid-link.active svg { color: #1A1A1A; }
+.dark .topbar-search { background: #252520; color: var(--text-primary); }
+.dark .topbar-search:focus { background: #1C1C1A; }
+.dark .topbar-btn:hover { background: #252520; color: var(--text-primary); }
+.dark .data-table thead th { background: #1C1C1A; }
+.dark .data-table tbody td { border-color: #2C2C28; }
+.dark .data-table tbody tr:hover td { background: #252520; }
+.dark .progress-bar-track { background: #2C2C28; }
+.dark .mini-bar { background: #2C2C28; }
+.dark .chip-slate { background: #2C2C28; color: #A0A09A; }
+.dark .chip-green { background: #052e16; color: #6ee7b7; }
+.dark .chip-amber { background: #451a03; color: #fcd34d; }
+.dark .chip-rose  { background: #450a0a; color: #fca5a5; }
+.dark .sid-nav-label { color: #555550; }
+.dark .topbar-avatar { background: var(--accent); color: #1A1A1A; }

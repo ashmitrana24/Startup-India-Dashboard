@@ -1,61 +1,103 @@
 @extends('layouts.app')
-@section('title', 'State-wise Analytics')
+@section('title', 'State Analytics')
+
 @section('content')
 <div class="space-y-6">
-    <div>
-        <h1 class="text-2xl lg:text-3xl font-bold bg-gradient-to-r from-gray-900 to-gray-600 dark:from-white dark:to-gray-300 bg-clip-text text-transparent">State-wise Analytics</h1>
-        <p class="text-sm text-gray-500 dark:text-slate-400 mt-1">Startup distribution across Indian states</p>
+
+    {{-- ═══════════════ HEADER ROW ═══════════════ --}}
+    <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3 animate-fade-in-up">
+        <div>
+            <p class="text-xs font-semibold uppercase tracking-widest mb-1" style="color:var(--accent);">
+                Analytics Hub
+            </p>
+            <h1 class="welcome-greeting">
+                State-wise Distribution
+            </h1>
+            <p class="text-sm mt-1" style="color:var(--text-muted);">
+                Explore startup density and regional growth across India.
+            </p>
+        </div>
     </div>
 
-    {{-- Filters --}}
-    <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 shadow-sm border border-gray-200 dark:border-slate-800 flex flex-col md:flex-row gap-6 items-end">
-        <div class="flex-1 w-full">
-            <label class="block text-xs font-semibold text-gray-500 dark:text-slate-400 uppercase tracking-wider mb-2">Filter by Year</label>
-            <select id="filter-year" class="w-full px-4 py-2.5 bg-gray-50 dark:bg-slate-800 border-gray-200 dark:border-slate-700 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 transition-all">
-                <option value="">All Years</option>
-                @for($y = 2026; $y >= 2016; $y--)
-                <option value="{{ $y }}">{{ $y }}</option>
-                @endfor
-            </select>
-        </div>
-        <div class="flex-1 w-full">
-            <label class="block text-xs font-semibold text-gray-500 dark:text-slate-400 uppercase tracking-wider mb-2">Filter by Sector</label>
-            <select id="filter-sector" class="w-full px-4 py-2.5 bg-gray-50 dark:bg-slate-800 border-gray-200 dark:border-slate-700 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 transition-all">
-                <option value="">All Sectors</option>
-                @foreach($sectors as $sector)
-                <option value="{{ $sector->id }}">{{ $sector->name }}</option>
-                @endforeach
-            </select>
-        </div>
-        <button onclick="loadStateData()" class="w-full md:w-auto px-10 py-2.5 bg-gradient-to-r from-indigo-500 to-violet-600 text-white rounded-xl text-sm font-bold hover:from-indigo-600 hover:to-violet-700 transition-all shadow-lg shadow-indigo-500/25 active:scale-95">
-            Apply Filters
-        </button>
-    </div>
-
-    {{-- Results Row --}}
-    <div class="grid grid-cols-1 xl:grid-cols-4 gap-6">
-        {{-- Chart Card --}}
-        <div class="xl:col-span-3 bg-white dark:bg-slate-900 rounded-3xl p-8 shadow-sm border border-gray-200 dark:border-slate-800">
-            <div class="flex items-center justify-between mb-6">
-                <h3 class="text-xl font-bold text-gray-900 dark:text-white">Startup Density Map</h3>
-                <span class="px-3 py-1 bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 text-[10px] font-bold uppercase tracking-widest rounded-full">Visual Data</span>
+    {{-- ═══════════════ FILTER ROW ═══════════════ --}}
+    <div class="card p-4 animate-fade-in-up delay-75">
+        <div class="flex flex-col md:flex-row gap-4 items-end">
+            <div class="flex-1 w-full relative">
+                <label class="block text-[10px] font-bold uppercase tracking-wider mb-2" style="color:var(--text-muted);">
+                    Filter by Year
+                </label>
+                <div class="relative">
+                    <select id="filter-year" class="w-full pl-4 pr-10 py-2.5 rounded-xl text-sm appearance-none focus:outline-none focus:ring-2"
+                            style="background:var(--bg-base); border:1px solid var(--border); color:var(--text-primary); transition:var(--transition);">
+                        <option value="">All Years</option>
+                        @for($y = 2026; $y >= 2016; $y--)
+                        <option value="{{ $y }}">{{ $y }}</option>
+                        @endfor
+                    </select>
+                    <svg class="w-4 h-4 absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none" style="color:var(--text-muted);" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                </div>
             </div>
-            <div style="height: 650px"><canvas id="stateChart"></canvas></div>
+            
+            <div class="flex-1 w-full relative">
+                <label class="block text-[10px] font-bold uppercase tracking-wider mb-2" style="color:var(--text-muted);">
+                    Filter by Sector
+                </label>
+                <div class="relative">
+                    <select id="filter-sector" class="w-full pl-4 pr-10 py-2.5 rounded-xl text-sm appearance-none focus:outline-none focus:ring-2"
+                            style="background:var(--bg-base); border:1px solid var(--border); color:var(--text-primary); transition:var(--transition);">
+                        <option value="">All Sectors</option>
+                        @foreach($sectors as $sector)
+                        <option value="{{ $sector->id }}">{{ $sector->name }}</option>
+                        @endforeach
+                    </select>
+                    <svg class="w-4 h-4 absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none" style="color:var(--text-muted);" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                </div>
+            </div>
+
+            <button onclick="loadStateData()" 
+                    class="w-full md:w-auto px-8 py-2.5 rounded-xl text-sm font-bold transition-all duration-200"
+                    style="background:#1A1A1A; color:var(--accent); border:1px solid #1A1A1A;"
+                    onmouseover="this.style.background='var(--accent)'; this.style.color='#1A1A1A'; this.style.borderColor='var(--accent)';"
+                    onmouseout="this.style.background='#1A1A1A'; this.style.color='var(--accent)'; this.style.borderColor='#1A1A1A';">
+                Apply Filters
+            </button>
+        </div>
+    </div>
+
+    {{-- ═══════════════ MAIN CONTENT GRID ═══════════════ --}}
+    <div class="grid grid-cols-1 xl:grid-cols-4 gap-6 animate-fade-in-up delay-150">
+        
+        {{-- ── Chart Card (3/4) ── --}}
+        <div class="card p-6 xl:col-span-3">
+            <div class="flex items-center justify-between mb-6">
+                <div>
+                    <h3 class="text-base font-semibold" style="color:var(--text-primary);">Density Landscape</h3>
+                    <p class="text-xs mt-0.5" style="color:var(--text-muted);">Visualized startup concentration by state</p>
+                </div>
+                <span class="chip chip-dark">Interactive</span>
+            </div>
+            <div style="height: 600px; position:relative;">
+                <canvas id="stateChart"></canvas>
+            </div>
         </div>
 
-        {{-- Detailed List Card --}}
-        <div class="xl:col-span-1 bg-white dark:bg-slate-900 rounded-3xl p-8 shadow-sm border border-gray-200 dark:border-slate-800 flex flex-col">
-            <h3 class="text-lg font-semibold mb-1">State-wise Breakdown</h3>
-            <p class="text-xs text-gray-500 mb-6">Complete list of startup counts per state</p>
+        {{-- ── Detailed List Card (1/4) ── --}}
+        <div class="card p-6 flex flex-col xl:col-span-1">
+            <div class="mb-5">
+                <h3 class="text-base font-semibold" style="color:var(--text-primary);">Breakdown</h3>
+                <p class="text-xs mt-0.5" style="color:var(--text-muted);">Complete rank list</p>
+            </div>
             
-            <div id="state-list-container" class="flex-1 overflow-y-auto pr-2 custom-scrollbar space-y-2" style="max-height: 600px;">
-                <!-- States will be injected here -->
-                <div class="flex items-center justify-center h-full text-gray-400">
-                    <p class="text-sm">Loading state data...</p>
+            <div id="state-list-container" class="flex-1 overflow-y-auto space-y-1.5 pr-2 custom-scrollbar" style="max-height: 600px;">
+                <!-- Loading State -->
+                <div class="flex flex-col items-center justify-center h-full gap-3">
+                    <span class="w-6 h-6 rounded-full border-2 border-t-transparent animate-spin" style="border-color:var(--text-muted); border-top-color:transparent;"></span>
+                    <p class="text-xs font-semibold" style="color:var(--text-muted);">Loading data...</p>
                 </div>
             </div>
         </div>
     </div>
+
 </div>
 @endsection
 
@@ -68,85 +110,151 @@ function loadStateData() {
     const sector = document.getElementById('filter-sector').value;
     const listContainer = document.getElementById('state-list-container');
     
+    // Show loading state
+    listContainer.innerHTML = `
+        <div class="flex flex-col items-center justify-center h-full py-12 gap-3">
+            <span class="w-6 h-6 rounded-full border-2 border-t-transparent animate-spin" style="border-color:var(--text-muted); border-top-color:transparent;"></span>
+            <p class="text-xs font-semibold" style="color:var(--text-muted);">Fetching data...</p>
+        </div>
+    `;
+
     let url = '/internal-stats/state-wise?';
     if (year) url += 'year=' + year + '&';
     if (sector) url += 'sector=' + sector;
 
-    fetch(url, { headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').content } })
+    fetch(url, { 
+        headers: { 
+            'Accept': 'application/json', 
+            'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').content 
+        } 
+    })
     .then(r => {
         if (!r.ok) throw new Error('Network response was not ok');
         return r.json();
     })
     .then(data => {
+        
+        // Setup tokens for JS
         const isDark = document.documentElement.classList.contains('dark');
-        const gridColor = isDark ? '#1e293b' : '#f1f5f9';
-        const textColor = isDark ? '#94a3b8' : '#64748b';
+        const accent = '#E8C547';
+        const dark = '#1A1A1A';
+        const muted = '#7A7A72';
+        const gridColor = isDark ? '#2C2C28' : '#F0EFE9';
 
-        // Update Chart
+        // ── UPDATE CHART ──
         if (stateChart) stateChart.destroy();
         
-        // Filter out zero-count states for the chart to keep it clean, but keep all for the list
         const chartData = data.filter(d => d.startups_count > 0);
+        
+        // Dynamic background colors (top 1 dark, 2-3 accent, rest muted/cream)
+        const bgColors = chartData.map((d, i) => {
+            if (i === 0) return dark;
+            if (i < 3) return accent;
+            return '#D4D0C4'; // neutral pill
+        });
 
         stateChart = new Chart(document.getElementById('stateChart'), {
-            type: 'bar',
+            type: 'bar', // Using horizontal bar for better readability of many states
             data: {
                 labels: chartData.map(d => d.name),
                 datasets: [{
                     label: 'Startups',
                     data: chartData.map(d => d.startups_count),
-                    backgroundColor: 'rgba(99, 102, 241, 0.8)',
-                    borderColor: '#000000',
-                    borderWidth: 1,
-                    borderRadius: 6,
+                    backgroundColor: bgColors,
+                    borderRadius: 8,
+                    borderWidth: 2,
+                    borderColor: isDark ? '#1C1C1A' : '#FFFFFF',
                     borderSkipped: false,
+                    barThickness: 16,
                 }]
             },
             options: {
-                responsive: true, maintainAspectRatio: false, indexAxis: 'y',
+                indexAxis: 'y', // Set to 'y' for horizontal bar
+                responsive: true, 
+                maintainAspectRatio: false,
+                animation: {
+                    duration: 1000,
+                    easing: 'easeOutQuart',
+                    delay: (context) => context.dataIndex * 20, // Staggered animation
+                },
                 plugins: { 
                     legend: { display: false },
                     tooltip: {
+                        backgroundColor: dark,
+                        titleColor: '#F0EFE9',
+                        bodyColor: accent,
+                        cornerRadius: 12,
                         padding: 12,
-                        backgroundColor: isDark ? '#0f172a' : '#ffffff',
-                        titleColor: isDark ? '#ffffff' : '#0f172a',
-                        bodyColor: isDark ? '#94a3b8' : '#64748b',
-                        borderColor: isDark ? '#1e293b' : '#e2e8f0',
-                        borderWidth: 1,
+                        callbacks: {
+                            label: ctx => ` ${ctx.raw.toLocaleString()} Startups`
+                        }
                     }
                 },
                 scales: { 
                     x: { 
                         beginAtZero: true, 
                         grid: { color: gridColor },
-                        ticks: { color: textColor }
+                        border: { display: false },
+                        ticks: { font: { size: 10 }, color: muted },
+                        title: {
+                            display: true,
+                            text: 'Number of Startups',
+                            font: { size: 10, weight: '600' },
+                            color: muted,
+                        }
                     }, 
                     y: { 
                         grid: { display: false },
-                        ticks: { color: textColor, font: { size: 11 } }
+                        border: { display: false },
+                        ticks: { 
+                            font: { size: 11, family: "'Inter', sans-serif" },
+                            color: isDark ? '#F0EFE9' : '#1A1A1A'
+                        }
                     } 
                 }
             }
         });
 
-        // Update List
+        // ── UPDATE LIST ──
         listContainer.innerHTML = '';
         if (data.length === 0) {
-            listContainer.innerHTML = '<div class="text-center py-8 text-gray-500">No states found</div>';
+            listContainer.innerHTML = `
+                <div class="flex flex-col items-center justify-center py-10 gap-2">
+                    <svg class="w-8 h-8" style="color:var(--border);" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"/></svg>
+                    <p class="text-xs font-semibold" style="color:var(--text-muted);">No results found</p>
+                </div>
+            `;
         } else {
             data.forEach((state, index) => {
                 const div = document.createElement('div');
-                div.className = 'group flex items-center justify-between p-3 rounded-xl bg-gray-50 dark:bg-slate-800/50 border border-transparent hover:border-indigo-500/20 hover:bg-white dark:hover:bg-slate-800 transition-all duration-200';
+                div.className = 'flex items-center justify-between p-3 rounded-2xl transition-all duration-200 group';
+                div.style.background = 'var(--bg-base)';
+                div.onmouseover = function() { this.style.background = 'var(--border)'; }
+                div.onmouseout = function() { this.style.background = 'var(--bg-base)'; }
+                
+                // Styling ranks
+                let rankStyle = '';
+                if (state.startups_count > 0) {
+                    if (index === 0) rankStyle = 'background:#1A1A1A; color:var(--accent);';
+                    else if (index < 3) rankStyle = 'background:var(--accent); color:#1A1A1A;';
+                    else rankStyle = 'background:var(--border); color:var(--text-muted);';
+                } else {
+                    rankStyle = 'background:transparent; color:var(--border);';
+                }
+
                 div.innerHTML = `
                     <div class="flex items-center gap-3">
-                        <span class="w-6 h-6 flex items-center justify-center rounded-lg ${state.startups_count > 0 ? 'bg-indigo-100 dark:bg-indigo-500/20 text-indigo-600 dark:text-indigo-400' : 'bg-gray-200 dark:bg-slate-700 text-gray-400'} text-[10px] font-bold">
+                        <span class="w-7 h-7 flex items-center justify-center rounded-xl text-[10px] font-bold flex-shrink-0" style="${rankStyle}">
                             ${index + 1}
                         </span>
-                        <span class="text-sm font-medium text-gray-700 dark:text-slate-300">${state.name}</span>
+                        <span class="text-sm font-medium truncate" style="color:var(--text-primary); max-width: 140px;">
+                            ${state.name}
+                        </span>
                     </div>
-                    <div class="flex items-center gap-2">
-                        <span class="text-sm font-bold ${state.startups_count > 0 ? 'text-gray-900 dark:text-white' : 'text-gray-400'}">${state.startups_count}</span>
-                        <span class="text-[10px] text-gray-400 font-medium">startups</span>
+                    <div class="flex items-center gap-1.5 flex-shrink-0">
+                        <span class="text-sm font-bold" style="${state.startups_count > 0 ? 'color:var(--text-primary);' : 'color:var(--text-muted); opacity: 0.5;'}">
+                            ${state.startups_count.toLocaleString()}
+                        </span>
                     </div>
                 `;
                 listContainer.appendChild(div);
@@ -155,7 +263,13 @@ function loadStateData() {
     })
     .catch(error => {
         console.error('Error loading state data:', error);
-        listContainer.innerHTML = '<div class="text-center py-8 text-rose-500"><p class="text-sm font-semibold">Failed to load data</p><p class="text-xs mt-1">Please try logging in again</p></div>';
+        listContainer.innerHTML = `
+            <div class="flex flex-col items-center justify-center py-10 gap-2">
+                <svg class="w-8 h-8" style="color:#EF4444;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                <p class="text-xs font-semibold" style="color:#EF4444;">Data fetch failed</p>
+                <p class="text-[10px]" style="color:var(--text-muted);">Please check console or retry</p>
+            </div>
+        `;
     });
 }
 

@@ -1,79 +1,301 @@
 @extends('layouts.app')
 @section('title', 'Funding Analytics')
+
 @section('content')
 <div class="space-y-6">
-    <div>
-        <h1 class="text-2xl lg:text-3xl font-bold bg-gradient-to-r from-gray-900 to-gray-600 dark:from-white dark:to-gray-300 bg-clip-text text-transparent">Funding Analytics</h1>
-        <p class="text-sm text-gray-500 dark:text-slate-400 mt-1">Track funding trends and top-funded startups</p>
+
+    {{-- ═══════════════ HEADER ROW ═══════════════ --}}
+    <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3 animate-fade-in-up">
+        <div>
+            <p class="text-xs font-semibold uppercase tracking-widest mb-1" style="color:var(--accent);">
+                Analytics Hub
+            </p>
+            <h1 class="welcome-greeting">
+                Funding Landscape
+            </h1>
+            <p class="text-sm mt-1" style="color:var(--text-muted);">
+                Track capital flow, funding velocity, and top investments in the ecosystem.
+            </p>
+        </div>
     </div>
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 shadow-sm border border-gray-200 dark:border-slate-800">
-            <h3 class="text-lg font-semibold mb-4">Funding Over Time</h3>
-            <div style="height: 300px"><canvas id="fundingTimelineChart"></canvas></div>
+
+    {{-- ═══════════════ DUAL CHARTS GRID ═══════════════ --}}
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 animate-fade-in-up delay-75">
+        
+        {{-- Total Funding Timeline Chart --}}
+        <div class="card p-6">
+            <div class="flex items-center justify-between mb-4">
+                <div>
+                    <h3 class="text-base font-semibold" style="color:var(--text-primary);">Total Funding Over Time</h3>
+                    <p class="text-xs mt-0.5" style="color:var(--text-muted);">Annual aggregate venture capital inflow</p>
+                </div>
+                <span class="chip chip-dark">₹ Crores</span>
+            </div>
+            <div style="height: 320px; position: relative;">
+                <canvas id="fundingTimelineChart"></canvas>
+            </div>
         </div>
-        <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 shadow-sm border border-gray-200 dark:border-slate-800">
-            <h3 class="text-lg font-semibold mb-4">Average Funding per Startup</h3>
-            <div style="height: 300px"><canvas id="avgFundingChart"></canvas></div>
+
+        {{-- Average Funding Chart --}}
+        <div class="card p-6">
+            <div class="flex items-center justify-between mb-4">
+                <div>
+                    <h3 class="text-base font-semibold" style="color:var(--text-primary);">Average Deal Size</h3>
+                    <p class="text-xs mt-0.5" style="color:var(--text-muted);">Average funding ticket size per startup by year</p>
+                </div>
+                <span class="chip chip-dark" style="background:var(--accent); color:#1A1A1A;">₹ Lakhs</span>
+            </div>
+            <div style="height: 320px; position: relative;">
+                <canvas id="avgFundingChart"></canvas>
+            </div>
         </div>
+        
     </div>
-    <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-gray-200 dark:border-slate-800 overflow-hidden">
-        <div class="p-6 border-b border-gray-200 dark:border-slate-800">
-            <h3 class="text-lg font-semibold">Top 20 Funded Startups</h3>
+
+    {{-- ═══════════════ TOP FUNDED TABLE CARD ═══════════════ --}}
+    <div class="card animate-fade-in-up delay-150 overflow-hidden">
+        <div class="p-6 border-b flex items-center justify-between" style="border-color:var(--border);">
+            <div>
+                <h3 class="text-base font-semibold" style="color:var(--text-primary);">Top 20 Funded Startups</h3>
+                <p class="text-xs mt-0.5" style="color:var(--text-muted);">Leading startups ranked by total capital raised</p>
+            </div>
+            <span class="chip chip-slate">Verified DPIIT</span>
         </div>
+        
         <div class="overflow-x-auto">
-            <table class="w-full text-sm" id="topFundedTable">
-                <thead class="bg-gray-50 dark:bg-slate-800/50">
+            <table class="w-full text-sm data-table">
+                <thead>
                     <tr>
-                        <th class="text-left px-6 py-3 text-xs font-semibold text-gray-500 dark:text-slate-400 uppercase">#</th>
-                        <th class="text-left px-6 py-3 text-xs font-semibold text-gray-500 dark:text-slate-400 uppercase">Name</th>
-                        <th class="text-left px-6 py-3 text-xs font-semibold text-gray-500 dark:text-slate-400 uppercase">Sector</th>
-                        <th class="text-left px-6 py-3 text-xs font-semibold text-gray-500 dark:text-slate-400 uppercase">State</th>
-                        <th class="text-left px-6 py-3 text-xs font-semibold text-gray-500 dark:text-slate-400 uppercase">Funding</th>
-                        <th class="text-left px-6 py-3 text-xs font-semibold text-gray-500 dark:text-slate-400 uppercase">Year</th>
+                        <th style="width: 60px;">Rank</th>
+                        <th>Startup</th>
+                        <th>Sector</th>
+                        <th>State</th>
+                        <th>Total Funding</th>
+                        <th>Year</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-gray-100 dark:divide-slate-800" id="topFundedBody"></tbody>
+                <tbody id="topFundedBody">
+                    {{-- Dynamically populated --}}
+                    <tr>
+                        <td colspan="6" class="px-6 py-12 text-center">
+                            <div class="flex flex-col items-center justify-center gap-3">
+                                <span class="w-6 h-6 rounded-full border-2 border-t-transparent animate-spin" style="border-color:var(--text-muted); border-top-color:transparent;"></span>
+                                <p class="text-xs font-semibold" style="color:var(--text-muted);">Loading startups data...</p>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
             </table>
         </div>
     </div>
+
 </div>
 @endsection
+
 @section('scripts')
 <script>
 document.addEventListener('DOMContentLoaded', function() {
     const isDark = document.documentElement.classList.contains('dark');
-    const gridColor = isDark ? '#1e293b' : '#f1f5f9';
+    const dark = '#1A1A1A';
+    const accent = '#E8C547';
+    const muted = '#7A7A72';
+    const gridColor = isDark ? '#2C2C28' : '#F0EFE9';
 
-    fetch('/internal-stats/funding-timeline', { headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').content } })
+    // 1. Fetch and render funding timeline & avg funding
+    fetch('/internal-stats/funding-timeline', { 
+        headers: { 
+            'Accept': 'application/json', 
+            'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').content 
+        } 
+    })
     .then(r => r.json())
     .then(data => {
+        const labels = data.map(d => d.year);
+        
+        // Total Funding Line/Area Chart
+        const totalCtx = document.getElementById('fundingTimelineChart').getContext('2d');
+        const totalGradient = totalCtx.createLinearGradient(0, 0, 0, 300);
+        totalGradient.addColorStop(0, isDark ? 'rgba(232, 197, 71, 0.25)' : 'rgba(26, 26, 26, 0.15)');
+        totalGradient.addColorStop(1, 'rgba(0, 0, 0, 0)');
+
         new Chart(document.getElementById('fundingTimelineChart'), {
             type: 'line',
-            data: { labels: data.map(d => d.year), datasets: [{ label: 'Total Funding (₹Cr)', data: data.map(d => (d.total / 10000000).toFixed(1)), borderColor: '#6366f1', backgroundColor: 'rgba(99,102,241,0.1)', fill: true, tension: 0.4, pointRadius: 4, pointBackgroundColor: '#6366f1' }] },
-            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, grid: { color: gridColor } }, x: { grid: { display: false } } } }
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Total Funding (₹Cr)',
+                    data: data.map(d => (d.total / 10000000).toFixed(1)),
+                    borderColor: isDark ? accent : dark,
+                    borderWidth: 3,
+                    backgroundColor: totalGradient,
+                    fill: true,
+                    tension: 0.4,
+                    pointRadius: 4,
+                    pointHoverRadius: 6,
+                    pointBackgroundColor: isDark ? accent : dark,
+                    pointBorderColor: isDark ? '#1C1C1A' : '#FFFFFF',
+                    pointBorderWidth: 2,
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        backgroundColor: dark,
+                        titleColor: '#F0EFE9',
+                        bodyColor: accent,
+                        cornerRadius: 12,
+                        padding: 12,
+                        callbacks: {
+                            label: ctx => ` ₹${parseFloat(ctx.raw).toLocaleString()} Cr`
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: { color: gridColor },
+                        border: { display: false },
+                        ticks: { font: { size: 10 }, color: muted }
+                    },
+                    x: {
+                        grid: { display: false },
+                        border: { display: false },
+                        ticks: { font: { size: 10 }, color: muted }
+                    }
+                }
+            }
         });
+
+        // Average Funding Line/Area Chart
+        const avgCtx = document.getElementById('avgFundingChart').getContext('2d');
+        const avgGradient = avgCtx.createLinearGradient(0, 0, 0, 300);
+        avgGradient.addColorStop(0, 'rgba(232, 197, 71, 0.3)');
+        avgGradient.addColorStop(1, 'rgba(0, 0, 0, 0)');
+
         new Chart(document.getElementById('avgFundingChart'), {
             type: 'line',
-            data: { labels: data.map(d => d.year), datasets: [{ label: 'Avg Funding (₹L)', data: data.map(d => (d.average / 100000).toFixed(1)), borderColor: '#10b981', backgroundColor: 'rgba(16,185,129,0.1)', fill: true, tension: 0.4, pointRadius: 4, pointBackgroundColor: '#10b981' }] },
-            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, grid: { color: gridColor } }, x: { grid: { display: false } } } }
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Avg Funding (₹L)',
+                    data: data.map(d => (d.average / 100000).toFixed(1)),
+                    borderColor: accent,
+                    borderWidth: 3,
+                    backgroundColor: avgGradient,
+                    fill: true,
+                    tension: 0.4,
+                    pointRadius: 4,
+                    pointHoverRadius: 6,
+                    pointBackgroundColor: accent,
+                    pointBorderColor: isDark ? '#1C1C1A' : '#FFFFFF',
+                    pointBorderWidth: 2,
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        backgroundColor: dark,
+                        titleColor: '#F0EFE9',
+                        bodyColor: '#FFFFFF',
+                        cornerRadius: 12,
+                        padding: 12,
+                        callbacks: {
+                            label: ctx => ` ₹${parseFloat(ctx.raw).toLocaleString()} L`
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: { color: gridColor },
+                        border: { display: false },
+                        ticks: { font: { size: 10 }, color: muted }
+                    },
+                    x: {
+                        grid: { display: false },
+                        border: { display: false },
+                        ticks: { font: { size: 10 }, color: muted }
+                    }
+                }
+            }
         });
     });
 
-    fetch('/internal-stats/top-funded?limit=20', { headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').content } })
+    // 2. Fetch and render Top Funded Startups
+    fetch('/internal-stats/top-funded?limit=20', { 
+        headers: { 
+            'Accept': 'application/json', 
+            'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').content 
+        } 
+    })
     .then(r => r.json())
     .then(data => {
         const tbody = document.getElementById('topFundedBody');
-        tbody.innerHTML = data.map((s, i) => `
-            <tr class="hover:bg-gray-50 dark:hover:bg-slate-800/50 transition-colors">
-                <td class="px-6 py-4 text-gray-500">${i + 1}</td>
-                <td class="px-6 py-4 font-medium">${s.name}</td>
-                <td class="px-6 py-4"><span class="px-2 py-1 bg-indigo-50 dark:bg-indigo-500/10 text-indigo-700 dark:text-indigo-400 rounded-lg text-xs font-medium">${s.sector}</span></td>
-                <td class="px-6 py-4 text-gray-600 dark:text-slate-300">${s.state}</td>
-                <td class="px-6 py-4 font-semibold text-emerald-600 dark:text-emerald-400">₹${(s.funding_amount / 10000000).toFixed(2)}Cr</td>
-                <td class="px-6 py-4 text-gray-600 dark:text-slate-300">${s.founded_year}</td>
+        if (data.length === 0) {
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="6" class="px-6 py-12 text-center text-sm" style="color:var(--text-muted);">
+                        No funding records found.
+                    </td>
+                </tr>
+            `;
+            return;
+        }
+
+        tbody.innerHTML = data.map((s, i) => {
+            const firstChar = s.name ? s.name.charAt(0).toUpperCase() : '?';
+            
+            // Render beautiful table row
+            return `
+                <tr class="transition-all duration-200">
+                    <td class="px-6 py-4 font-bold" style="color:var(--text-muted); width: 60px;">
+                        #${i + 1}
+                    </td>
+                    <td class="px-6 py-4">
+                        <div class="flex items-center gap-3">
+                            <div class="w-8 h-8 rounded-xl font-bold flex items-center justify-center text-xs flex-shrink-0"
+                                 style="background:var(--bg-base); color:var(--text-primary); border:1px solid var(--border);">
+                                ${firstChar}
+                            </div>
+                            <div>
+                                <span class="font-semibold block" style="color:var(--text-primary);">${s.name}</span>
+                                <span class="text-[10px] block uppercase font-medium tracking-wider" style="color:var(--text-muted);">${s.status || 'Active'}</span>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="px-6 py-4">
+                        <span class="chip chip-slate">${s.sector}</span>
+                    </td>
+                    <td class="px-6 py-4" style="color:var(--text-muted);">
+                        ${s.state}
+                    </td>
+                    <td class="px-6 py-4 font-bold text-sm" style="color:var(--text-primary);">
+                        ₹${(s.funding_amount / 10000000).toFixed(2)} Cr
+                    </td>
+                    <td class="px-6 py-4" style="color:var(--text-muted);">
+                        ${s.founded_year}
+                    </td>
+                </tr>
+            `;
+        }).join('');
+    })
+    .catch(err => {
+        const tbody = document.getElementById('topFundedBody');
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="6" class="px-6 py-12 text-center text-xs text-red-500 font-semibold">
+                    Failed to load top funded startups list.
+                </td>
             </tr>
-        `).join('');
+        `;
     });
 });
 </script>
 @endsection
+
